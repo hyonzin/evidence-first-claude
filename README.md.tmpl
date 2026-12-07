@@ -120,7 +120,7 @@ evidence-first-claude/
 ## 설치
 
 ```bash
-git clone https://github.com/USERNAME/evidence-first-claude.git
+git clone https://github.com/hyonzin/evidence-first-claude.git
 cd evidence-first-claude
 ./install.sh                      # Core 스킬과 reviewer를 ~/.claude에 링크
 ./install.sh init ~/code/my-proj  # 프로젝트에 CLAUDE.md, harness.toml, hook, claim_check 복사
@@ -141,7 +141,7 @@ python -m tools.route_eval.run --update-baseline
 
 | 프로젝트 | 내용 | 쓴 스킬 |
 |---|---|---|
-| [olist-insights](https://github.com/USERNAME/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` |
+| [olist-insights](https://github.com/hyonzin/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` |
 
 ## 배운 것
 

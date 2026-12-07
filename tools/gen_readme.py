@@ -73,7 +73,7 @@ def routing_block(root: Path) -> str:
     """Routing eval results as claim-check placeholders, so every number comes from eval/latest.json."""
     path = root / LATEST
     if not path.exists():
-        return "_아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._"
+        return "_아직 실제 모델로 실행하기 전입니다. Actions 탭에서 routing-eval을 실행하면 이 자리가 채워집니다._"
     data = json.loads(path.read_text(encoding="utf-8"))
     models, errors = data["models"], data.get("errors", [])
 

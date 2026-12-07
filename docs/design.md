@@ -32,7 +32,7 @@ Pack을 플러그인으로 두는 이유: 플러그인 스킬은 `/<pack>:<skill
 | 이름 규칙, 폴더명 일치, 설명 길이, 본문 길이, 같은 층 안의 이름 중복 | `tools/skill_lint.py` | PR마다 (ci) |
 | 설명끼리 너무 비슷한지 (문자 trigram 코사인 유사도) | `tools/skill_lint.py` | PR마다 (ci) |
 | README의 스킬 표와 숫자가 실제 파일에서 생성됐는지 | `tools/gen_readme.py --check`, `tools/claim_check.py check` | PR마다 (ci) |
-| 모델이 요청에 맞는 스킬을 실제로 고르는지 | `tools/route_eval` | 스킬, 평가셋, 모델 목록이 바뀔 때 (routing-eval) |
+| 모델이 요청에 맞는 스킬을 실제로 고르는지 | `tools/route_eval` | 스킬, 평가셋, 모델 목록을 바꾼 뒤 직접 실행 (routing-eval) |
 
 ## 스킬 선택 평가 (routing eval)
 

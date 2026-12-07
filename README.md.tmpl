@@ -81,13 +81,13 @@ python .claude/tools/claim_check.py check    # 직접 쓴 숫자, 없는 키, �
 
 - **스킬은 방법, `harness.toml`은 값:** 프로젝트마다 다른 명령과 경로 때문에 스킬을 복사하지 않습니다.
 - **두 번 쓰이면 승격:** Local → Pack → Core. 결정은 `docs/decisions.md`에 남깁니다.
-- **선택 정확도를 잽니다:** `eval/routing_cases.jsonl`의 요청마다 정답 스킬을 정해 두고, `eval/models.toml`의 모델들이 맞게 고르는지 PR마다 확인합니다. 결과는 Actions 요약과 `eval/results/summary.md`에 남습니다.
+- **선택 정확도를 잽니다:** `eval/routing_cases.jsonl`의 요청마다 정답 스킬을 정해 두고, `eval/models.toml`의 모델들이 맞게 고르는지 확인합니다. 결과는 Actions 요약과 `eval/results/summary.md`에 남습니다.
 
 자세한 규칙과 한계는 [docs/design.md](docs/design.md)에 있습니다.
 
 ### 최근 routing eval 결과
 
-main에서 평가가 돌 때마다 Actions가 `eval/latest.json`을 갱신하고 이 표를 다시 렌더링해 커밋합니다. 표의 숫자도 claim-check로 결과 파일에서 채웁니다.
+Actions 탭에서 routing-eval을 main 기준으로 실행하면, Actions가 `eval/latest.json`을 갱신하고 이 표를 다시 렌더링해 커밋합니다. 표의 숫자도 claim-check로 결과 파일에서 채웁니다.
 
 <!-- routing:start -->
 _아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._
@@ -141,7 +141,9 @@ python -m tools.route_eval.run --update-baseline
 
 | 프로젝트 | 내용 | 쓴 스킬 |
 |---|---|---|
-| [olist-insights](https://github.com/hyonzin/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` |
+| _첫 프로젝트 진행 중_ | | |
+
+<!-- | [olist-insights](https://github.com/hyonzin/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` | -->
 
 ## 배운 것
 

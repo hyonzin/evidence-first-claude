@@ -90,7 +90,15 @@ python .claude/tools/claim_check.py check    # 직접 쓴 숫자, 없는 키, �
 Actions 탭에서 routing-eval을 main 기준으로 실행하면, Actions가 `eval/latest.json`을 갱신하고 이 표를 다시 렌더링해 커밋합니다. 표의 숫자도 claim-check로 결과 파일에서 채웁니다.
 
 <!-- routing:start -->
-_아직 실제 모델로 실행하기 전입니다. Actions 탭에서 routing-eval을 실행하면 이 자리가 채워집니다._
+![routing eval](https://img.shields.io/badge/routing%20eval-3%2F3%20models%20pass-brightgreen)
+
+마지막 실행 2026-12-07 18:42 UTC · 커밋 870e2da · 평가 요청 36개 · 목록에 올린 스킬 7개
+
+| 모델 | 정답 스킬 선택 | 불필요한데 호출 | 필요한데 안 부름 | 형식 오류 | 관문 |
+|---|---|---|---|---|---|
+| anthropic:claude-haiku-5-5 | 100.0% | 0.0% | 0.0% | 0 | pass |
+| anthropic:claude-sonnet-5-5 | 100.0% | 0.0% | 0.0% | 0 | pass |
+| openai:gpt-6-luna | 100.0% | 0.0% | 0.0% | 0 | pass |
 <!-- routing:end -->
 
 ## 구조
@@ -155,4 +163,28 @@ docs/stats.json#/packs = 2 (sha 78ba121787bb)
 docs/stats.json#/hooks = 3 (sha 78ba121787bb)
 docs/stats.json#/eval_cases = 36 (sha 78ba121787bb)
 docs/stats.json#/eval_models = 3 (sha 78ba121787bb)
+eval/latest.json#/badge/message = 3%2F3%20models%20pass (sha 62576653226f)
+eval/latest.json#/badge/color = brightgreen (sha 62576653226f)
+eval/latest.json#/run_at = 2026-12-07 18:42 UTC (sha 62576653226f)
+eval/latest.json#/commit = 870e2da (sha 62576653226f)
+eval/latest.json#/cases = 36 (sha 62576653226f)
+eval/latest.json#/skills = 7 (sha 62576653226f)
+eval/latest.json#/models/0/model = anthropic:claude-haiku-5-5 (sha 62576653226f)
+eval/latest.json#/models/0/accuracy = 100.0% (sha 62576653226f)
+eval/latest.json#/models/0/false_trigger_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/0/miss_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/0/invalid = 0 (sha 62576653226f)
+eval/latest.json#/models/0/gate = pass (sha 62576653226f)
+eval/latest.json#/models/1/model = anthropic:claude-sonnet-5-5 (sha 62576653226f)
+eval/latest.json#/models/1/accuracy = 100.0% (sha 62576653226f)
+eval/latest.json#/models/1/false_trigger_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/1/miss_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/1/invalid = 0 (sha 62576653226f)
+eval/latest.json#/models/1/gate = pass (sha 62576653226f)
+eval/latest.json#/models/2/model = openai:gpt-6-luna (sha 62576653226f)
+eval/latest.json#/models/2/accuracy = 100.0% (sha 62576653226f)
+eval/latest.json#/models/2/false_trigger_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/2/miss_rate = 0.0% (sha 62576653226f)
+eval/latest.json#/models/2/invalid = 0 (sha 62576653226f)
+eval/latest.json#/models/2/gate = pass (sha 62576653226f)
 -->

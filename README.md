@@ -85,6 +85,14 @@ python .claude/tools/claim_check.py check    # 직접 쓴 숫자, 없는 키, �
 
 자세한 규칙과 한계는 [docs/design.md](docs/design.md)에 있습니다.
 
+### 최근 routing eval 결과
+
+main에서 평가가 돌 때마다 Actions가 `eval/latest.json`을 갱신하고 이 표를 다시 렌더링해 커밋합니다. 표의 숫자도 claim-check로 결과 파일에서 채웁니다.
+
+<!-- routing:start -->
+_아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._
+<!-- routing:end -->
+
 ## 구조
 
 ```text
@@ -112,7 +120,7 @@ evidence-first-claude/
 ## 설치
 
 ```bash
-git clone https://github.com/hyonzin/evidence-first-claude.git
+git clone https://github.com/USERNAME/evidence-first-claude.git
 cd evidence-first-claude
 ./install.sh                      # Core 스킬과 reviewer를 ~/.claude에 링크
 ./install.sh init ~/code/my-proj  # 프로젝트에 CLAUDE.md, harness.toml, hook, claim_check 복사
@@ -133,7 +141,7 @@ python -m tools.route_eval.run --update-baseline
 
 | 프로젝트 | 내용 | 쓴 스킬 |
 |---|---|---|
-| [olist-insights](https://github.com/hyonzin/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` |
+| [olist-insights](https://github.com/USERNAME/olist-insights) | 이커머스 공개 데이터로 SQL 가설 검증과 낮은 리뷰 점수 예측 | `/spec` `/tdd-step` `/review` `/claim-check` `/journal` `/data-analysis:sql-hypothesis` `/ml-eval:model-eval` |
 
 ## 배운 것
 

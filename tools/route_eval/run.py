@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -83,6 +85,41 @@ def markdown_summary(summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def publish(summary: dict, path: Path) -> bool:
+    """Write the README-facing results file. Keeps the previous file if no model actually ran."""
+    ran = [m for m in summary["models"] if not m.get("skipped")]
+    if not ran:
+        print(f"publish skipped: no model ran, keeping {path}")
+        return False
+    passed = sum(m["pass"] for m in ran)
+    message = quote(f"{passed}/{len(ran)} models pass".replace("-", "--"), safe="")
+    color = "brightgreen" if passed == len(ran) else "red"
+    data = {
+        "run_at": summary["run_at"],
+        "commit": os.environ.get("GITHUB_SHA", "local")[:7],
+        "cases": summary["cases"],
+        "skills": summary["skills"],
+        "evaluated": len(ran),
+        "passed": passed,
+        "badge": {"message": message, "color": color},
+        "models": [
+            {
+                "model": m["model"],
+                "accuracy": m["metrics"]["accuracy"],
+                "false_trigger_rate": m["metrics"]["false_trigger_rate"],
+                "miss_rate": m["metrics"]["miss_rate"],
+                "invalid": m["metrics"]["invalid"],
+                "gate": "pass" if m["pass"] else "FAIL",
+            }
+            for m in ran
+        ],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"published {path}")
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default=str(ROOT / "eval" / "models.toml"))
@@ -93,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-cache", action="store_true")
     parser.add_argument("--update-baseline", action="store_true")
     parser.add_argument("--require-all", action="store_true", help="fail if any model is skipped")
+    parser.add_argument("--publish", help="write a compact, committed results file (e.g. eval/latest.json) for the README")
     args = parser.parse_args(argv)
 
     config = tomllib.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -143,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
 
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "summary.md").write_text(markdown_summary(summary), encoding="utf-8")
+    if args.publish:
+        publish(summary, Path(args.publish))
 
     if args.update_baseline:
         for m in summary["models"]:

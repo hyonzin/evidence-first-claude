@@ -65,11 +65,44 @@ def stats(root: Path) -> dict:
     }
 
 
+ROUTING_START, ROUTING_END = "<!-- routing:start -->", "<!-- routing:end -->"
+LATEST = "eval/latest.json"
+
+
+def routing_block(root: Path) -> str:
+    """Routing eval results as claim-check placeholders, so every number comes from eval/latest.json."""
+    path = root / LATEST
+    if not path.exists():
+        return "_아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._"
+    models = json.loads(path.read_text(encoding="utf-8"))["models"]
+
+    def ph(pointer: str, spec: str = "") -> str:
+        return f"{{{{ {LATEST}#{pointer}{' | ' + spec if spec else ''} }}}}"
+
+    lines = [
+        f"![routing eval](https://img.shields.io/badge/routing%20eval-{ph('/badge/message')}-{ph('/badge/color')})",
+        "",
+        f"마지막 실행 {ph('/run_at')} · 커밋 {ph('/commit')} · 평가 요청 {ph('/cases')}개 · 목록에 올린 스킬 {ph('/skills')}개",
+        "",
+        "| 모델 | 정답 스킬 선택 | 불필요한데 호출 | 필요한데 안 부름 | 형식 오류 | 관문 |",
+        "|---|---|---|---|---|---|",
+    ]
+    for i in range(len(models)):
+        p = f"/models/{i}"
+        lines.append(
+            f"| {ph(p + '/model')} | {ph(p + '/accuracy', '.1%')} | {ph(p + '/false_trigger_rate', '.1%')} | "
+            f"{ph(p + '/miss_rate', '.1%')} | {ph(p + '/invalid')} | {ph(p + '/gate')} |"
+        )
+    return "\n".join(lines)
+
+
 def build(root: Path) -> dict[Path, str]:
     tmpl_path = root / "README.md.tmpl"
     tmpl = tmpl_path.read_text(encoding="utf-8")
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
-    new_tmpl = pattern.sub(f"{START}\n{skills_table(root)}\n{END}", tmpl)
+    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.DOTALL)
+    new_tmpl = pattern.sub(lambda _: f"{START}\n{skills_table(root)}\n{END}", tmpl)
+    routing = re.compile(re.escape(ROUTING_START) + r".*?" + re.escape(ROUTING_END), re.DOTALL)
+    new_tmpl = routing.sub(lambda _: f"{ROUTING_START}\n{routing_block(root)}\n{ROUTING_END}", new_tmpl)
     new_stats = json.dumps(stats(root), ensure_ascii=False, indent=2) + "\n"
     return {tmpl_path: new_tmpl, root / "docs" / "stats.json": new_stats}
 

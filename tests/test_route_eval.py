@@ -50,6 +50,50 @@ def test_gate_fails_on_regression(tmp_path):
     assert code == 1
 
 
+def test_publish_writes_readme_facing_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_SHA", "abc1234def")
+    latest = tmp_path / "latest.json"
+    run.main(
+        [
+            "--models",
+            "mock:oracle",
+            "mock:none",
+            "--out",
+            str(tmp_path / "r"),
+            "--baseline",
+            str(tmp_path / "b.json"),
+            "--no-cache",
+            "--publish",
+            str(latest),
+        ]
+    )
+    data = json.loads(latest.read_text(encoding="utf-8"))
+    assert data["commit"] == "abc1234"
+    assert data["evaluated"] == 2 and data["passed"] == 1
+    assert data["badge"] == {"message": "1%2F2%20models%20pass", "color": "red"}
+    assert [m["gate"] for m in data["models"]] == ["pass", "FAIL"]
+
+
+def test_publish_keeps_previous_file_when_nothing_ran(tmp_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    latest = tmp_path / "latest.json"
+    latest.write_text('{"keep": true}')
+    run.main(
+        [
+            "--models",
+            "anthropic:claude-haiku-5-5",
+            "--out",
+            str(tmp_path / "r"),
+            "--baseline",
+            str(tmp_path / "b.json"),
+            "--no-cache",
+            "--publish",
+            str(latest),
+        ]
+    )
+    assert json.loads(latest.read_text()) == {"keep": True}
+
+
 def test_missing_key_is_skipped_not_failed(tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     code = run.main(

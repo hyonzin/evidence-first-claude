@@ -90,7 +90,7 @@ python .claude/tools/claim_check.py check    # 직접 쓴 숫자, 없는 키, �
 Actions 탭에서 routing-eval을 main 기준으로 실행하면, Actions가 `eval/latest.json`을 갱신하고 이 표를 다시 렌더링해 커밋합니다. 표의 숫자도 claim-check로 결과 파일에서 채웁니다.
 
 <!-- routing:start -->
-_아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._
+_아직 실제 모델로 실행하기 전입니다. Actions 탭에서 routing-eval을 실행하면 이 자리가 채워집니다._
 <!-- routing:end -->
 
 ## 구조

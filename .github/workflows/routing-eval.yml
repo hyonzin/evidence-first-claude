@@ -1,0 +1,42 @@
+name: routing-eval
+
+# Re-run the skill routing eval whenever a skill, the eval set, or the model list changes.
+on:
+  pull_request:
+    paths: ["core/**", "packs/**", "eval/**", "tools/route_eval/**", "tools/skills.py"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly, to catch model-side drift
+
+concurrency:
+  group: routing-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[eval]"
+      - name: Cache model responses (same prompt, same model -> reuse)
+        uses: actions/cache@v4
+        with:
+          path: eval/.cache
+          key: route-eval-${{ hashFiles('core/**/SKILL.md', 'packs/**/SKILL.md', 'eval/routing_cases.jsonl', 'eval/models.toml', 'tools/route_eval/prompt.py') }}
+      - name: Run eval for every model in eval/models.toml
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -m tools.route_eval.run
+      - name: Publish summary
+        if: always()
+        run: cat eval/results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routing-eval-results
+          path: eval/results/

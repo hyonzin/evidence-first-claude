@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Tests
+        run: pytest -q
+      - name: Lint code
+        run: ruff check .
+      - name: Lint skills (names, length, overlap)
+        run: python tools/skill_lint.py
+      - name: README skills table and stats are generated, not typed
+        run: python tools/gen_readme.py --check
+      - name: Every number in docs has a source
+        run: python tools/claim_check.py check
+      - name: Routing eval plumbing works without API keys
+        run: python -m tools.route_eval.run --models mock:oracle --no-cache --out /tmp/route-eval

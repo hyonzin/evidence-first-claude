@@ -1,0 +1,11 @@
+# This repo eats its own cooking: README facts come from generated files.
+
+[commands]
+test = "pytest -q"
+lint = "ruff check ."
+
+[claims]
+templates = ["README.md.tmpl"]
+scan = ["docs/design.md"]
+ignore_patterns = []
+check_on_stop = true

@@ -1,0 +1,19 @@
+{
+  "name": "evidence-first-packs",
+  "description": "evidence-first-claude의 도메인별 스킬 묶음",
+  "owner": {
+    "name": "hyonzin"
+  },
+  "plugins": [
+    {
+      "name": "data-analysis",
+      "source": "./packs/data-analysis",
+      "description": "SQL로 가설을 세우고 검증하는 데이터 분석 스킬 묶음"
+    },
+    {
+      "name": "ml-eval",
+      "source": "./packs/ml-eval",
+      "description": "베이스라인부터 시작해 누수 없이 모델을 평가하는 스킬 묶음"
+    }
+  ]
+}

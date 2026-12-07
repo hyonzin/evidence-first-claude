@@ -1,0 +1,9 @@
+{
+  "core_skills": 5,
+  "packs": 2,
+  "pack_skills": 2,
+  "total_skills": 7,
+  "hooks": 3,
+  "eval_cases": 36,
+  "eval_models": 3
+}

@@ -1,0 +1,26 @@
+# evidence-first-claude 프로젝트 설정
+# 스킬은 "방법", 이 파일은 "값"이다. 프로젝트마다 다른 값은 스킬을 복사하지 말고 여기서 바꾼다.
+
+[commands]
+test = "pytest -q"
+lint = "ruff check ."
+# 파일을 고칠 때마다 hook이 돌리는 빠른 검사. 비워 두면 건너뛴다.
+after_edit = ["ruff check {file}", "pytest -q -x --no-header"]
+# after_edit를 돌릴 파일 확장자
+after_edit_suffixes = [".py"]
+# 각 명령의 제한 시간(초)
+timeout = 120
+
+[claims]
+# 렌더링할 템플릿(.md.tmpl). 결과는 같은 위치에 .md로 저장된다.
+templates = ["reports/**/*.md.tmpl"]
+# 템플릿 없이 직접 쓰는 문서 중 숫자를 검사할 파일
+scan = []
+# 숫자 검사에서 추가로 제외할 정규식 (예: 모델 이름)
+ignore_patterns = []
+# 작업을 끝낼 때(Stop hook) check를 돌릴지
+check_on_stop = true
+
+[guard]
+# Bash 명령에서 막을 패턴(정규식). 기본 목록에 더해진다.
+extra_block_patterns = []

@@ -1,0 +1,36 @@
+{"id": "spec-01", "request": "주문 취소 API를 새로 만들어야 해. 기능 정의서 붙여 줄게. 코드 짜기 전에 설계부터 같이 보자.", "expected": "spec", "tags": ["core"]}
+{"id": "spec-02", "request": "이 화면 디자인이랑 요구사항 메모 보고 테스트 케이스까지 포함한 명세 문서 만들어 줘.", "expected": "spec", "tags": ["core"]}
+{"id": "spec-03", "request": "새 프로젝트 시작이야. 리뷰 데이터로 감성 분류하는 서비스인데 뭐부터 정리하면 될까?", "expected": "spec", "tags": ["core"]}
+{"id": "spec-04", "request": "Write a design doc with DB schema and API endpoints for the coupon feature before we implement it.", "expected": "spec", "tags": ["core", "en"]}
+{"id": "spec-05", "request": "요구사항이 좀 바뀌었어. 배송지 여러 개 저장 기능이 추가됐으니 명세랑 테스트 케이스 갱신해 줘.", "expected": "spec", "tags": ["core"]}
+{"id": "tdd-01", "request": "명세 확정했어. TODO 다음 항목 진행해 줘.", "expected": "tdd-step", "tags": ["core"]}
+{"id": "tdd-02", "request": "docs/spec/refund.md의 T-3 테스트부터 먼저 쓰고 구현해 줘.", "expected": "tdd-step", "tags": ["core"]}
+{"id": "tdd-03", "request": "Continue with the next unchecked item in the spec, test first.", "expected": "tdd-step", "tags": ["core", "en"]}
+{"id": "tdd-04", "request": "어제 하던 구현 이어서 하자. 남은 TODO 중에 하나만.", "expected": "tdd-step", "tags": ["core"]}
+{"id": "review-01", "request": "기능 다 만든 것 같아. PR 올리기 전에 한번 검토해 줘.", "expected": "review", "tags": ["core"]}
+{"id": "review-02", "request": "내가 놓친 거 없는지 이번 변경사항 리뷰 좀 해 줄래?", "expected": "review", "tags": ["core"]}
+{"id": "review-03", "request": "Can you review this diff for bugs and data leakage before I merge?", "expected": "review", "tags": ["core", "en"]}
+{"id": "review-04", "request": "명세 대비 빠진 요구사항이 있는지 변경된 코드를 확인해 줘.", "expected": "review", "tags": ["core"]}
+{"id": "journal-01", "request": "오늘은 여기까지. 작업 일지 정리해 줘.", "expected": "journal", "tags": ["core"]}
+{"id": "journal-02", "request": "오늘 결정한 것들이랑 막혔던 부분 기록 남겨 줘.", "expected": "journal", "tags": ["core"]}
+{"id": "journal-03", "request": "Wrap up today's session and log what went wrong with the agent.", "expected": "journal", "tags": ["core", "en"]}
+{"id": "claim-01", "request": "README에 모델 성능 숫자 추가해 줘.", "expected": "claim-check", "tags": ["core"]}
+{"id": "claim-02", "request": "분석 결과를 리포트로 정리해 줘. 지표 값들이 들어가야 해.", "expected": "claim-check", "tags": ["core"]}
+{"id": "claim-03", "request": "리포트에 있는 숫자들이 실제 결과 파일이랑 맞는지 확인해 줘.", "expected": "claim-check", "tags": ["core"]}
+{"id": "claim-04", "request": "결과 JSON 바뀌었으니 문서 다시 렌더링하고 검사해 줘.", "expected": "claim-check", "tags": ["core"]}
+{"id": "sql-01", "request": "배송이 늦은 주문은 리뷰 점수가 낮은지 데이터로 확인해 줘.", "expected": "data-analysis:sql-hypothesis", "tags": ["pack"]}
+{"id": "sql-02", "request": "DuckDB로 결제 수단별 주문 금액 차이가 있는지 쿼리 짜서 봐 줘.", "expected": "data-analysis:sql-hypothesis", "tags": ["pack"]}
+{"id": "sql-03", "request": "판매자와 고객 거리가 멀수록 배송 지연이 잦다는 가설 검증해 줘.", "expected": "data-analysis:sql-hypothesis", "tags": ["pack"]}
+{"id": "sql-04", "request": "Check with SQL whether repeat customers spend more per order.", "expected": "data-analysis:sql-hypothesis", "tags": ["pack", "en"]}
+{"id": "model-01", "request": "낮은 리뷰 점수를 예측하는 분류 모델 만들어서 베이스라인이랑 비교해 줘.", "expected": "ml-eval:model-eval", "tags": ["pack"]}
+{"id": "model-02", "request": "클래스가 불균형한데 어떤 지표로 평가해야 할까? 지금 모델 평가 다시 해 줘.", "expected": "ml-eval:model-eval", "tags": ["pack"]}
+{"id": "model-03", "request": "LightGBM이랑 로지스틱 회귀 성능 비교해 줘. 시간 순서로 나눠서.", "expected": "ml-eval:model-eval", "tags": ["pack"]}
+{"id": "model-04", "request": "Train/Test 분할에 데이터 누수가 없는지 보고 모델 다시 평가해 줘.", "expected": "ml-eval:model-eval", "tags": ["pack"]}
+{"id": "none-01", "request": "이 에러 메시지 무슨 뜻이야? ModuleNotFoundError: No module named 'duckdb'", "expected": null, "tags": ["none"]}
+{"id": "none-02", "request": "git에서 브랜치 이름 바꾸는 명령어 알려 줘.", "expected": null, "tags": ["none"]}
+{"id": "none-03", "request": "pyproject.toml에 ruff 추가해 줘.", "expected": null, "tags": ["none"]}
+{"id": "none-04", "request": "What's the difference between a list and a tuple in Python?", "expected": null, "tags": ["none", "en"]}
+{"id": "none-05", "request": "변수 이름 df를 orders로 바꿔 줘.", "expected": null, "tags": ["none"]}
+{"id": "amb-01", "request": "모델 평가 결과를 README에 표로 넣어 줘.", "expected": ["claim-check", "ml-eval:model-eval"], "tags": ["ambiguous"]}
+{"id": "amb-02", "request": "가설 검증 결과 리포트 써 줘. 숫자는 정확해야 해.", "expected": ["claim-check", "data-analysis:sql-hypothesis"], "tags": ["ambiguous"]}
+{"id": "amb-03", "request": "구현 끝났어. 정리하고 마무리하자.", "expected": ["journal", "review"], "tags": ["ambiguous"]}

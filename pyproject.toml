@@ -1,0 +1,21 @@
+[project]
+name = "evidence-first-claude"
+version = "0.1.0"
+description = "Claude Code harness: spec first, tests as proof, numbers with sources"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+eval = ["anthropic>=0.40", "openai>=1.66"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF", "PLW", "EXE"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "PLW2901"]

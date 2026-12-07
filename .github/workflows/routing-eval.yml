@@ -2,11 +2,12 @@ name: routing-eval
 
 # Re-run the skill routing eval whenever a skill, the eval set, or the model list changes.
 on:
+  push:
+    branches: [main]
+    paths: ["core/**", "packs/**", "eval/**", "tools/route_eval/**", "tools/skills.py"]
   pull_request:
     paths: ["core/**", "packs/**", "eval/**", "tools/route_eval/**", "tools/skills.py"]
   workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * 1"   # weekly, to catch model-side drift
 
 concurrency:
   group: routing-eval-${{ github.ref }}

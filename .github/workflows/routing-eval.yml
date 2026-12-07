@@ -1,17 +1,19 @@
 name: routing-eval
 
-# Re-run the skill routing eval whenever a skill, the eval set, or the model list changes.
+# Run the skill routing eval on demand, e.g. after changing a skill, the eval set, or the model list.
+# When run on main, the results are committed back: eval/latest.json and the
+# README table rendered from it, like a test badge that updates itself.
 on:
-  push:
-    branches: [main]
-    paths: ["core/**", "packs/**", "eval/**", "tools/route_eval/**", "tools/skills.py"]
-  pull_request:
-    paths: ["core/**", "packs/**", "eval/**", "tools/route_eval/**", "tools/skills.py"]
+  # Manual only: model calls cost money, so a push never triggers them.
+  # Run from the Actions tab (or `gh workflow run routing-eval.yml --ref main`).
   workflow_dispatch:
 
 concurrency:
   group: routing-eval-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: write   # to commit eval/latest.json and README on main
 
 jobs:
   eval:
@@ -29,10 +31,12 @@ jobs:
           path: eval/.cache
           key: route-eval-${{ hashFiles('core/**/SKILL.md', 'packs/**/SKILL.md', 'eval/routing_cases.jsonl', 'eval/models.toml', 'tools/route_eval/prompt.py') }}
       - name: Run eval for every model in eval/models.toml
+        id: eval
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python -m tools.route_eval.run
+        run: python -m tools.route_eval.run --publish eval/latest.json
       - name: Publish summary
         if: always()
         run: cat eval/results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -41,3 +45,24 @@ jobs:
         with:
           name: routing-eval-results
           path: eval/results/
+      - name: Commit results and README (main only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          python tools/gen_readme.py
+          python tools/claim_check.py render
+          python tools/claim_check.py check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/latest.json README.md README.md.tmpl docs/stats.json
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "chore(eval): update routing eval results"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Fail if a model is below its gate
+        if: steps.eval.outcome == 'failure'
+        run: |
+          echo "routing eval gate failed; see the summary above"
+          exit 1

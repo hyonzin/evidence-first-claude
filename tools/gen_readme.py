@@ -74,7 +74,8 @@ def routing_block(root: Path) -> str:
     path = root / LATEST
     if not path.exists():
         return "_아직 실제 모델로 실행하기 전입니다. Actions에서 routing-eval이 돌면 이 자리가 채워집니다._"
-    models = json.loads(path.read_text(encoding="utf-8"))["models"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    models, errors = data["models"], data.get("errors", [])
 
     def ph(pointer: str, spec: str = "") -> str:
         return f"{{{{ {LATEST}#{pointer}{' | ' + spec if spec else ''} }}}}"
@@ -93,6 +94,9 @@ def routing_block(root: Path) -> str:
             f"| {ph(p + '/model')} | {ph(p + '/accuracy', '.1%')} | {ph(p + '/false_trigger_rate', '.1%')} | "
             f"{ph(p + '/miss_rate', '.1%')} | {ph(p + '/invalid')} | {ph(p + '/gate')} |"
         )
+    for i in range(len(errors)):
+        p = f"/errors/{i}"
+        lines.append(f"| {ph(p + '/model')} | 실행 오류: {ph(p + '/error')} | | | | ERROR |")
     return "\n".join(lines)
 
 

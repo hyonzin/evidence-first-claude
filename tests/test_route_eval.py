@@ -121,3 +121,40 @@ def test_missing_key_is_skipped_not_failed(tmp_path, monkeypatch):
         ]
     )
     assert code == 1
+
+
+def test_broken_model_does_not_hide_others(tmp_path):
+    latest = tmp_path / "latest.json"
+    code = run.main(
+        [
+            "--models",
+            "mock:oracle",
+            "mock:error",
+            "--out",
+            str(tmp_path / "r"),
+            "--baseline",
+            str(tmp_path / "b.json"),
+            "--no-cache",
+            "--publish",
+            str(latest),
+        ]
+    )
+    assert code == 1
+    data = json.loads(latest.read_text(encoding="utf-8"))
+    assert [m["model"] for m in data["models"]] == ["mock:oracle"]
+    assert data["errors"][0]["model"] == "mock:error"
+    assert data["errors"][0]["error"].startswith("TypeError")
+    assert data["badge"]["message"] == "1%2F2%20models%20pass"
+    assert "ERROR" in (tmp_path / "r" / "summary.md").read_text(encoding="utf-8")
+
+
+def test_only_transient_errors_are_retried():
+    from route_eval.providers import is_transient
+
+    class E(Exception):
+        def __init__(self, status):
+            self.status_code = status
+
+    assert is_transient(E(429)) and is_transient(E(529)) and is_transient(E(408))
+    assert not is_transient(E(400)) and not is_transient(E(401)) and not is_transient(TypeError("x"))
+    assert is_transient(type("APITimeoutError", (Exception,), {})())

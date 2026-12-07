@@ -1,7 +1,8 @@
 # Models that must route skills correctly. Ids: "<provider>:<model>".
 # Claude models are what Claude Code itself uses; gpt-6-luna checks that the same
 # SKILL.md descriptions also work for another vendor's agent (Codex reads SKILL.md too).
-# Other keys are passed to the provider (temperature for anthropic, reasoning_effort for openai).
+# Other keys are passed to the provider (reasoning_effort for openai). Anthropic takes none:
+# current SDKs reject sampling options such as temperature on messages.create.
 
 [gate]
 min_accuracy = 0.85   # absolute floor for every model unless overridden
@@ -9,11 +10,9 @@ tolerance = 0.03      # allowed drop below eval/baseline.json before CI fails
 
 [[model]]
 id = "anthropic:claude-haiku-5-5"
-temperature = 0
 
 [[model]]
 id = "anthropic:claude-sonnet-5-5"
-temperature = 0
 
 [[model]]
 id = "openai:gpt-6-luna"

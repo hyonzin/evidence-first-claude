@@ -71,6 +71,9 @@ def markdown_summary(summary: dict) -> str:
         if m.get("skipped"):
             lines.append(f"| `{m['model']}` | skipped: {m['skipped']} | | | | | |")
             continue
+        if m.get("error"):
+            lines.append(f"| `{m['model']}` | error: {m['error']} | | | | | ERROR |")
+            continue
         met = m["metrics"]
         base = f"{m['baseline']:.1%}" if m.get("baseline") is not None else "-"
         lines.append(
@@ -78,7 +81,7 @@ def markdown_summary(summary: dict) -> str:
             f"{met['miss_rate']:.1%} | {met['invalid']} | {base} | {'pass' if m['pass'] else 'FAIL'} |"
         )
     for m in summary["models"]:
-        if m.get("skipped") or not m["metrics"]["top_confusions"]:
+        if m.get("skipped") or m.get("error") or not m["metrics"]["top_confusions"]:
             continue
         lines += ["", f"**Top confusions: `{m['model']}`**", ""]
         lines += [f"- expected `{c['expected']}` → got `{c['predicted']}` ({c['count']})" for c in m["metrics"]["top_confusions"]]
@@ -87,19 +90,21 @@ def markdown_summary(summary: dict) -> str:
 
 def publish(summary: dict, path: Path) -> bool:
     """Write the README-facing results file. Keeps the previous file if no model actually ran."""
-    ran = [m for m in summary["models"] if not m.get("skipped")]
-    if not ran:
+    attempted = [m for m in summary["models"] if not m.get("skipped")]
+    if not attempted:
         print(f"publish skipped: no model ran, keeping {path}")
         return False
+    ran = [m for m in attempted if not m.get("error")]
+    errors = [{"model": m["model"], "error": m["error"]} for m in attempted if m.get("error")]
     passed = sum(m["pass"] for m in ran)
-    message = quote(f"{passed}/{len(ran)} models pass".replace("-", "--"), safe="")
-    color = "brightgreen" if passed == len(ran) else "red"
+    message = quote(f"{passed}/{len(attempted)} models pass".replace("-", "--"), safe="")
+    color = "brightgreen" if passed == len(attempted) else "red"
     data = {
         "run_at": summary["run_at"],
         "commit": os.environ.get("GITHUB_SHA", "local")[:7],
         "cases": summary["cases"],
         "skills": summary["skills"],
-        "evaluated": len(ran),
+        "evaluated": len(attempted),
         "passed": passed,
         "badge": {"message": message, "color": color},
         "models": [
@@ -113,6 +118,7 @@ def publish(summary: dict, path: Path) -> bool:
             }
             for m in ran
         ],
+        "errors": errors,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -165,6 +171,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"skip {model_id}: {e}")
             summary["models"].append({"model": model_id, "skipped": str(e)})
             failed |= args.require_all
+            continue
+        except Exception as e:  # one broken model must not hide the others' results
+            message = f"{type(e).__name__}: {e}".splitlines()[0][:160]
+            print(f"error {model_id}: {message}")
+            summary["models"].append({"model": model_id, "error": message})
+            failed = True
             continue
         (out / f"{safe_name(model_id)}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         acc = result["metrics"]["accuracy"]

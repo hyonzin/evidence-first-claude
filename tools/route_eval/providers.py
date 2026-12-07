@@ -1,7 +1,10 @@
 """Model providers for routing eval. Model ids look like 'anthropic:claude-haiku-5-5'.
 
 Real providers need their SDK and API key (ANTHROPIC_API_KEY, OPENAI_API_KEY).
-`mock:oracle` and `mock:none` need nothing and are for tests and dry runs.
+`mock:oracle`, `mock:none`, and `mock:error` need nothing and are for tests and dry runs.
+
+Only transient failures (timeouts, connection errors, 408/409/429/5xx) are retried.
+A bad request or a wrong argument fails at once, so a broken setup costs seconds, not minutes.
 """
 
 from __future__ import annotations
@@ -17,6 +20,15 @@ KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
 
 class Unavailable(Exception):
     """Provider SDK or API key missing; the model is skipped, not failed."""
+
+
+def is_transient(error: Exception) -> bool:
+    """Worth retrying: rate limits, server errors, timeouts, dropped connections."""
+    status = getattr(error, "status_code", None)
+    if isinstance(status, int):
+        return status in (408, 409, 429) or status >= 500
+    name = type(error).__name__
+    return any(word in name for word in ("Timeout", "Connection"))
 
 
 class Provider:
@@ -41,10 +53,8 @@ class Provider:
         for i in range(attempts):
             try:
                 return fn()
-            except Unavailable:
-                raise
-            except Exception:  # network and rate-limit errors
-                if i == attempts - 1:
+            except Exception as e:
+                if not is_transient(e) or i == attempts - 1:
                     raise
                 time.sleep(2**i)
 
@@ -60,9 +70,8 @@ class AnthropicProvider(Provider):
             raise Unavailable("pip install anthropic") from e
         if not os.environ.get(KEY_ENV["anthropic"]):
             raise Unavailable("ANTHROPIC_API_KEY not set")
+        # No sampling options: current SDKs no longer accept `temperature` on messages.create.
         kwargs = {"model": self.model, "max_tokens": 300, "system": system, "messages": [{"role": "user", "content": user}]}
-        if "temperature" in self.options:
-            kwargs["temperature"] = self.options["temperature"]
         resp = anthropic.Anthropic().messages.create(**kwargs)
         return "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
 
@@ -89,6 +98,8 @@ class MockProvider(Provider):
             return json.dumps({"skill": first})
         if self.model == "none":
             return '{"skill": null}'
+        if self.model == "error":
+            raise TypeError("mock: unexpected keyword argument")
         raise Unavailable(f"unknown mock model {self.model}")
 
 
